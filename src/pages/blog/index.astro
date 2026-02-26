@@ -1,0 +1,43 @@
+---
+// src/pages/blog/index.astro
+import Layout from '../../layouts/Layout.astro';
+import PostCard from '../../components/PostCard.astro';
+import { getPosts, getCategories } from '../../lib/cosmic';
+
+const posts = await getPosts();
+const categories = await getCategories();
+---
+
+<Layout title="Blog" description="Read our latest articles on technology, travel, and more.">
+  <section class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-16">
+    <div class="mb-10">
+      <h1 class="text-3xl sm:text-4xl font-extrabold text-warm-900 mb-3">Blog</h1>
+      <p class="text-warm-500 text-lg">Stories, guides, and insights from our writers</p>
+    </div>
+
+    <!-- Categories -->
+    {categories.length > 0 && (
+      <div class="flex flex-wrap gap-2 mb-10">
+        {categories.map((cat) => (
+          <span class="inline-block text-sm font-medium text-warm-600 bg-warm-100 px-4 py-1.5 rounded-full">
+            {cat.metadata?.name ?? cat.title}
+          </span>
+        ))}
+      </div>
+    )}
+
+    {posts.length > 0 ? (
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        {posts.map((post) => (
+          <PostCard post={post} />
+        ))}
+      </div>
+    ) : (
+      <div class="text-center py-20">
+        <span class="text-5xl mb-4 block">📝</span>
+        <h2 class="text-xl font-semibold text-warm-700 mb-2">No posts yet</h2>
+        <p class="text-warm-500">Check back soon for new articles.</p>
+      </div>
+    )}
+  </section>
+</Layout>

@@ -1,0 +1,149 @@
+---
+// src/pages/shop/[slug].astro
+import Layout from '../../layouts/Layout.astro';
+import StarRating from '../../components/StarRating.astro';
+import ReviewCard from '../../components/ReviewCard.astro';
+import { getProducts, getProductBySlug, getReviewsForProduct } from '../../lib/cosmic';
+import { marked } from 'marked';
+
+export async function getStaticPaths() {
+  const products = await getProducts();
+  return products.map((product) => ({
+    params: { slug: product.slug },
+  }));
+}
+
+const { slug } = Astro.params;
+const product = await getProductBySlug(slug as string);
+
+if (!product) {
+  return Astro.redirect('/shop');
+}
+
+const reviews = await getReviewsForProduct(product.id);
+const descriptionHtml = product.metadata?.description ? await marked(product.metadata.description) : '';
+const imageUrl = product.metadata?.image?.imgix_url;
+const collectionName = product.metadata?.collection?.metadata?.name ?? product.metadata?.collection?.title;
+const collectionSlug = product.metadata?.collection?.slug;
+
+const averageRating = reviews.length > 0
+  ? Math.round(reviews.reduce((sum, r) => sum + parseInt(r.metadata?.rating?.key ?? '0', 10), 0) / reviews.length)
+  : 0;
+---
+
+<Layout
+  title={product.metadata?.name ?? product.title}
+  description={`${product.metadata?.name ?? product.title} — $${product.metadata?.price ?? ''}`}
+  image={imageUrl ? `${imageUrl}?w=1200&h=630&fit=crop&auto=format,compress` : undefined}
+>
+  <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-16">
+    <!-- Breadcrumb -->
+    <nav class="mb-8">
+      <ol class="flex items-center gap-2 text-sm text-warm-500">
+        <li><a href="/" class="hover:text-warm-700 transition-colors">Home</a></li>
+        <li>·</li>
+        <li><a href="/shop" class="hover:text-warm-700 transition-colors">Shop</a></li>
+        {collectionName && collectionSlug && (
+          <>
+            <li>·</li>
+            <li>
+              <a href={`/collections/${collectionSlug}`} class="hover:text-warm-700 transition-colors">
+                {collectionName}
+              </a>
+            </li>
+          </>
+        )}
+        <li>·</li>
+        <li class="text-warm-700 font-medium truncate max-w-[200px]">
+          {product.metadata?.name ?? product.title}
+        </li>
+      </ol>
+    </nav>
+
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-10 lg:gap-14">
+      <!-- Image -->
+      <div class="rounded-2xl overflow-hidden bg-warm-100">
+        {imageUrl ? (
+          <img
+            src={`${imageUrl}?w=1200&h=1200&fit=crop&auto=format,compress`}
+            alt={product.metadata?.name ?? product.title}
+            width="600"
+            height="600"
+            class="w-full h-auto object-cover"
+          />
+        ) : (
+          <div class="aspect-square flex items-center justify-center">
+            <span class="text-6xl">🛍️</span>
+          </div>
+        )}
+      </div>
+
+      <!-- Details -->
+      <div>
+        {collectionName && (
+          <span class="text-sm text-warm-500 font-medium uppercase tracking-wide">
+            {collectionName}
+          </span>
+        )}
+
+        <h1 class="text-3xl sm:text-4xl font-extrabold text-warm-900 mt-1 mb-4">
+          {product.metadata?.name ?? product.title}
+        </h1>
+
+        {reviews.length > 0 && (
+          <div class="flex items-center gap-2 mb-4">
+            <StarRating rating={averageRating} />
+            <span class="text-sm text-warm-500">
+              ({reviews.length} review{reviews.length !== 1 ? 's' : ''})
+            </span>
+          </div>
+        )}
+
+        <div class="flex items-center gap-4 mb-6">
+          {product.metadata?.price !== undefined && product.metadata?.price !== null && (
+            <span class="text-3xl font-bold text-warm-900">${product.metadata.price}</span>
+          )}
+
+          {product.metadata?.in_stock !== undefined && (
+            <span class:list={[
+              'text-sm font-medium px-3 py-1 rounded-full',
+              product.metadata.in_stock
+                ? 'bg-green-50 text-green-700 border border-green-200'
+                : 'bg-red-50 text-red-700 border border-red-200',
+            ]}>
+              {product.metadata.in_stock ? '✓ In Stock' : '✕ Out of Stock'}
+            </span>
+          )}
+        </div>
+
+        {descriptionHtml && (
+          <div class="prose max-w-none" set:html={descriptionHtml} />
+        )}
+      </div>
+    </div>
+
+    <!-- Reviews Section -->
+    {reviews.length > 0 && (
+      <section class="mt-16">
+        <h2 class="text-2xl font-bold text-warm-900 mb-6">
+          Customer Reviews ({reviews.length})
+        </h2>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          {reviews.map((review) => (
+            <ReviewCard review={review} />
+          ))}
+        </div>
+      </section>
+    )}
+
+    <!-- Back link -->
+    <div class="mt-12 pt-8 border-t border-warm-200">
+      <a href="/shop" class="inline-flex items-center gap-2 text-brand-600 hover:text-brand-700 font-medium transition-colors">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 16l-4-4m0 0l4-4m-4 4h18" />
+        </svg>
+        Back to Shop
+      </a>
+    </div>
+  </div>
+</Layout>

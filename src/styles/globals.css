@@ -1,0 +1,71 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+  }
+
+  body {
+    @apply bg-warm-50 text-warm-800 antialiased;
+  }
+}
+
+@layer components {
+  .prose h1 {
+    @apply text-3xl font-bold text-warm-900 mb-4 mt-8;
+  }
+
+  .prose h2 {
+    @apply text-2xl font-semibold text-warm-900 mb-3 mt-6;
+  }
+
+  .prose h3 {
+    @apply text-xl font-semibold text-warm-800 mb-2 mt-4;
+  }
+
+  .prose p {
+    @apply text-warm-700 leading-relaxed mb-4;
+  }
+
+  .prose ul {
+    @apply list-disc list-inside mb-4 space-y-1;
+  }
+
+  .prose ol {
+    @apply list-decimal list-inside mb-4 space-y-1;
+  }
+
+  .prose li {
+    @apply text-warm-700;
+  }
+
+  .prose strong {
+    @apply font-semibold text-warm-900;
+  }
+
+  .prose a {
+    @apply text-brand-600 hover:text-brand-700 underline;
+  }
+
+  .prose blockquote {
+    @apply border-l-4 border-brand-300 pl-4 italic text-warm-600 my-4;
+  }
+
+  .prose code {
+    @apply bg-warm-100 px-1.5 py-0.5 rounded text-sm font-mono;
+  }
+
+  .prose pre {
+    @apply bg-warm-800 text-warm-100 p-4 rounded-lg overflow-x-auto mb-4;
+  }
+
+  .prose pre code {
+    @apply bg-transparent p-0;
+  }
+
+  .prose hr {
+    @apply border-warm-200 my-8;
+  }
+}

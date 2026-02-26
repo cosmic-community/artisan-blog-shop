@@ -1,0 +1,45 @@
+---
+// src/pages/about.astro
+import Layout from '../layouts/Layout.astro';
+import { getAboutPage } from '../lib/cosmic';
+import { marked } from 'marked';
+
+const aboutPage = await getAboutPage();
+const contentHtml = aboutPage?.metadata?.content ? await marked(aboutPage.metadata.content) : '';
+const imageUrl = aboutPage?.metadata?.hero_image?.imgix_url;
+const heading = aboutPage?.metadata?.heading ?? 'About Us';
+---
+
+<Layout title="About" description="Learn more about Artisan.">
+  {imageUrl && (
+    <section class="relative h-64 sm:h-80 overflow-hidden">
+      <img
+        src={`${imageUrl}?w=1400&h=600&fit=crop&auto=format,compress`}
+        alt={heading}
+        width="1400"
+        height="600"
+        class="w-full h-full object-cover"
+      />
+      <div class="absolute inset-0 bg-gradient-to-t from-black/50 via-black/20 to-transparent" />
+      <div class="absolute bottom-0 left-0 right-0 p-8 max-w-6xl mx-auto">
+        <h1 class="text-3xl sm:text-4xl font-extrabold text-white">{heading}</h1>
+      </div>
+    </section>
+  )}
+
+  <article class="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-16">
+    {!imageUrl && (
+      <h1 class="text-3xl sm:text-4xl font-extrabold text-warm-900 mb-8">{heading}</h1>
+    )}
+
+    {contentHtml ? (
+      <div class="prose max-w-none" set:html={contentHtml} />
+    ) : (
+      <div class="text-center py-20">
+        <span class="text-5xl mb-4 block">📄</span>
+        <h2 class="text-xl font-semibold text-warm-700 mb-2">Content coming soon</h2>
+        <p class="text-warm-500">This page is being prepared.</p>
+      </div>
+    )}
+  </article>
+</Layout>

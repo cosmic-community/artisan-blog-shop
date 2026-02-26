@@ -1,0 +1,64 @@
+---
+// src/components/ProductCard.astro
+import type { Product } from '../types';
+
+export interface Props {
+  product: Product;
+}
+
+const { product } = Astro.props;
+const imageUrl = product.metadata?.image?.imgix_url;
+const price = product.metadata?.price;
+const inStock = product.metadata?.in_stock;
+const collectionName = product.metadata?.collection?.metadata?.name ?? product.metadata?.collection?.title;
+---
+
+<article class="bg-white rounded-2xl overflow-hidden shadow-sm hover:shadow-md transition-all duration-300 group">
+  <a href={`/shop/${product.slug}`} class="block">
+    {imageUrl ? (
+      <div class="aspect-square overflow-hidden">
+        <img
+          src={`${imageUrl}?w=600&h=600&fit=crop&auto=format,compress`}
+          alt={product.metadata?.name ?? product.title}
+          width="300"
+          height="300"
+          class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+          loading="lazy"
+        />
+      </div>
+    ) : (
+      <div class="aspect-square bg-warm-100 flex items-center justify-center">
+        <span class="text-4xl">🛍️</span>
+      </div>
+    )}
+
+    <div class="p-5">
+      {collectionName && (
+        <span class="text-xs text-warm-500 font-medium uppercase tracking-wide">
+          {collectionName}
+        </span>
+      )}
+
+      <h3 class="text-base font-semibold text-warm-900 group-hover:text-brand-600 transition-colors mt-1 mb-2">
+        {product.metadata?.name ?? product.title}
+      </h3>
+
+      <div class="flex items-center justify-between">
+        {price !== undefined && price !== null && (
+          <span class="text-lg font-bold text-warm-900">${price}</span>
+        )}
+
+        {inStock !== undefined && (
+          <span class:list={[
+            'text-xs font-medium px-2.5 py-1 rounded-full',
+            inStock
+              ? 'bg-green-50 text-green-700'
+              : 'bg-warm-100 text-warm-500',
+          ]}>
+            {inStock ? 'In Stock' : 'Out of Stock'}
+          </span>
+        )}
+      </div>
+    </div>
+  </a>
+</article>
